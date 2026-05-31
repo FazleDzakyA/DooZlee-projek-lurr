@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DooZlee – Kalkulator tabungan pintar yang membantu Anda mencapai target keuangan dengan menghitung nominal yang harus ditabung setiap hari." />
+  <meta name="keywords" content="tabungan, kalkulator, target keuangan, menabung, finansial" />
+  <meta property="og:title" content="DooZlee – Smart Savings Calculator" />
+  <meta property="og:description" content="Capai target keuanganmu dengan rencana tabungan harian yang cerdas." />
+  <title>DooZlee – Smart Savings Calculator</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">💰</div>
+        <span class="brand-name">DooZlee</span>
+      </div>
+      <button id="darkModeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Dark Mode">
+        <span id="darkModeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main container">
+
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Slogan">
+      <h1 class="hero-title">Capai Target Keuanganmu <span class="gradient-text">Setiap Hari</span></h1>
+      <p class="hero-subtitle">Hitung berapa yang harus kamu tabung setiap hari untuk mewujudkan impianmu.</p>
+    </section>
+
+    <!-- ===== CALCULATOR CARD ===== -->
+    <section class="card glass-card" aria-label="Kalkulator Target Tabungan">
+      <div class="card-header">
+        <h2 class="card-title">🎯 Kalkulator Target</h2>
+        <p class="card-subtitle">Isi data di bawah untuk menghitung tabungan harianmu</p>
+      </div>
+
+      <form id="calcForm" class="calc-form" novalidate>
+        <div class="form-group">
+          <label for="targetAmount" class="form-label">Target Uang (Rp)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">Rp</span>
+            <input
+              type="text"
+              id="targetAmount"
+              class="form-input"
+              placeholder="Contoh: 5.000.000"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-required="true"
+            />
+          </div>
+          <span class="field-error" id="targetAmount-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="currentAmount" class="form-label">Uang yang Sudah Dimiliki (Rp)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">Rp</span>
+            <input
+              type="text"
+              id="currentAmount"
+              class="form-input"
+              placeholder="Contoh: 500.000"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-required="true"
+            />
+          </div>
+          <span class="field-error" id="currentAmount-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="targetDate" class="form-label">Tanggal Target Tercapai</label>
+          <input
+            type="date"
+            id="targetDate"
+            class="form-input date-input"
+            aria-required="true"
+          />
+          <span class="field-error" id="targetDate-error" role="alert"></span>
+        </div>
+
+        <button type="submit" id="calcBtn" class="btn btn-primary btn-full">
+          <span class="btn-icon">✨</span> Hitung Sekarang
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== DASHBOARD CARDS ===== -->
+    <section id="dashboard" class="dashboard hidden" aria-label="Ringkasan Target">
+      <h2 class="section-title">📊 Dashboard Tabungan</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card" id="statTarget">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-label">Target Uang</div>
+          <div class="stat-value" id="dashTarget">Rp 0</div>
+        </div>
+        <div class="stat-card" id="statCurrent">
+          <div class="stat-icon">💵</div>
+          <div class="stat-label">Uang Saat Ini</div>
+          <div class="stat-value" id="dashCurrent">Rp 0</div>
+        </div>
+        <div class="stat-card stat-card--accent" id="statRemaining">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-label">Sisa Target</div>
+          <div class="stat-value" id="dashRemaining">Rp 0</div>
+        </div>
+        <div class="stat-card" id="statDays">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Hari Tersisa</div>
+          <div class="stat-value" id="dashDays">0 Hari</div>
+        </div>
+        <div class="stat-card stat-card--highlight" id="statDaily">
+          <div class="stat-icon">💡</div>
+          <div class="stat-label">Tabungan per Hari</div>
+          <div class="stat-value" id="dashDaily">Rp 0</div>
+        </div>
+        <div class="stat-card" id="statDate">
+          <div class="stat-icon">🏁</div>
+          <div class="stat-label">Tanggal Target</div>
+          <div class="stat-value" id="dashDate">–</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROGRESS SECTION ===== -->
+    <section id="progressSection" class="card glass-card hidden" aria-label="Progress Tabungan">
+      <div class="card-header">
+        <h2 class="card-title">📈 Progress Tabungan</h2>
+        <p class="card-subtitle">Catat tabunganmu setiap hari untuk memantau kemajuan</p>
+      </div>
+
+      <!-- Motivasi -->
+      <div id="motivationBanner" class="motivation-banner" role="status" aria-live="polite">
+        <span id="motivationText">Perjalanan baru dimulai 🚀</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-area">
+        <div class="progress-meta">
+          <span class="progress-pct" id="progressPct">0%</span>
+          <span class="progress-amount" id="progressAmountLabel">Rp 0 dari Rp 0</span>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase pencapaian target">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+          <div class="progress-glow" id="progressGlow"></div>
+        </div>
+      </div>
+
+      <!-- Progress Stats -->
+      <div class="progress-stats">
+        <div class="prog-stat">
+          <span class="prog-stat-label">✅ Terkumpul</span>
+          <span class="prog-stat-value green" id="progCollected">Rp 0</span>
+        </div>
+        <div class="prog-stat">
+          <span class="prog-stat-label">❌ Masih Kurang</span>
+          <span class="prog-stat-value red" id="progShortfall">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Add Progress Form -->
+      <div class="add-progress-form">
+        <div class="form-group">
+          <label for="todaySaving" class="form-label">Tabungan Hari Ini (Rp)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">Rp</span>
+            <input
+              type="text"
+              id="todaySaving"
+              class="form-input"
+              placeholder="Nominal yang ditabung hari ini"
+              inputmode="numeric"
+              autocomplete="off"
+            />
+          </div>
+          <span class="field-error" id="todaySaving-error" role="alert"></span>
+        </div>
+        <button id="addProgressBtn" class="btn btn-success btn-full">
+          <span class="btn-icon">➕</span> Tambah Progress
+        </button>
+      </div>
+
+      <!-- History List -->
+      <div id="historySection" class="history-section">
+        <h3 class="history-title">📋 Riwayat Tabungan</h3>
+        <ul id="historyList" class="history-list" aria-label="Riwayat tabungan harian"></ul>
+      </div>
+    </section>
+
+    <!-- ===== RESET BUTTON ===== -->
+    <div id="resetArea" class="reset-area hidden">
+      <button id="resetBtn" class="btn btn-danger btn-outline">
+        🗑️ Reset Semua Data
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2026 <strong>DooZlee</strong> · Built with ❤️ for your financial goals</p>
+  </footer>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box glass-card">
+      <div class="modal-icon">⚠️</div>
+      <h3 id="confirmTitle" class="modal-title">Reset Semua Data?</h3>
+      <p class="modal-body">Semua data target dan progress tabunganmu akan dihapus permanen. Aksi ini tidak dapat dibatalkan.</p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-outline">Batal</button>
+        <button id="confirmOk" class="btn btn-danger">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
